@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { CALCULATIONS_PAUSED } from "@/lib/calculation-pause";
 import type { NextRequest } from "next/server";
 import { jsonrepair } from "jsonrepair";
 import { PIPELINE_MODEL } from "@/lib/models";
@@ -190,6 +191,10 @@ export async function POST(request: NextRequest) {
     };
     explainCache.set(keyForCache, response);
     return Response.json(response);
+  }
+
+  if (CALCULATIONS_PAUSED) {
+    return Response.json(degradedResponse(key, displayLanguage));
   }
 
   try {
