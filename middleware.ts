@@ -2,6 +2,12 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { checkRateLimit, checkGlobalDailyCap } from "@/lib/ratelimit";
+import { LOCALE_COOKIE_NAME } from "@/lib/locale";
+import {
+  calculationPauseMessage,
+  isPausedCalculationPath,
+  pauseLanguageFrom,
+} from "@/lib/calculation-pause";
 
 const UI_MODE_COOKIE = "pilar-ui-mode";
 
@@ -58,6 +64,19 @@ export async function middleware(request: NextRequest) {
     }
 
     return NextResponse.next();
+  }
+
+  // === PAUSE-BRANCH ===
+  // Pilar er på pause: ingen nye berekningar, og dermed ingen KI-kostnad.
+  if (isPausedCalculationPath(pathname)) {
+    const language = pauseLanguageFrom(
+      request.cookies.get(UI_MODE_COOKIE)?.value,
+      request.cookies.get(LOCALE_COOKIE_NAME)?.value,
+    );
+    return NextResponse.json(
+      { error: calculationPauseMessage(language), code: "calculations_paused" },
+      { status: 503, headers: { "Cache-Control": "no-store" } },
+    );
   }
 
   // === RATE-LIMIT-BRANCH ===

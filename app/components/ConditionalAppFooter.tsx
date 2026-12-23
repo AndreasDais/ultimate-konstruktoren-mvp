@@ -19,7 +19,7 @@ import FooterIssueFeedback from "./FooterIssueFeedback";
  * routes, Norwegian on /heim and /vilkar, otherwise follows the pilar-ui-mode
  * cookie (uiMode).
  */
-const EN_FORCE_ROUTES = new Set([
+export const EN_FORCE_ROUTES = new Set([
   "/home",
   "/international",
   "/privacy",
@@ -30,7 +30,7 @@ const EN_FORCE_ROUTES = new Set([
   "/contact",
   "/terms",
 ]);
-const NO_FORCE_ROUTES = new Set(["/heim", "/vilkar"]);
+export const NO_FORCE_ROUTES = new Set(["/heim", "/vilkar"]);
 
 function isFooterless(pathname: string): boolean {
   return pathname.startsWith("/admin");

@@ -9,6 +9,9 @@ vi.mock("@/lib/ratelimit", () => ({
   checkRateLimit: checkRateLimitMock,
 }));
 
+// Testane dekkjer åtferda når berekningar er opne; pausen har eigen test.
+vi.mock("@/lib/calculation-pause", () => ({ CALCULATIONS_PAUSED: false }));
+
 vi.mock("@anthropic-ai/sdk", () => ({
   default: vi.fn().mockImplementation(() => ({
     messages: {

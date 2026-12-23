@@ -1,5 +1,9 @@
 import { NextResponse } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
+import {
+  CALCULATIONS_PAUSED,
+  calculationPauseMessage,
+} from "@/lib/calculation-pause";
 import { jsonrepair } from "jsonrepair";
 import {
   calculateTillitScore,
@@ -525,6 +529,11 @@ export async function POST(request: Request) {
               return;
             }
 
+            if (CALCULATIONS_PAUSED) {
+              send("error", { message: calculationPauseMessage(locale) });
+              return;
+            }
+
             // Generer ny via streaming Claude-call
             const parsed = await callRapportor(run_id, upstream, locale, engineeringContext, {
               onThinkingStart: () => send("thinking_start", {}),
@@ -610,6 +619,13 @@ export async function POST(request: Request) {
         comparison: upstream.comparison,
         controllerDecision: upstream.controllerDecision,
       });
+    }
+
+    if (CALCULATIONS_PAUSED) {
+      return NextResponse.json(
+        { error: calculationPauseMessage(locale), code: "calculations_paused" },
+        { status: 503 },
+      );
     }
 
     const parsed = await callRapportor(run_id, upstream, locale, engineeringContext);
